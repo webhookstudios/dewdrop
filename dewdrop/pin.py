@@ -22,10 +22,49 @@ import gi  # noqa: E402
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 gi.require_version('GdkPixbuf', '2.0')
-from gi.repository import Gdk, GdkPixbuf, GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
 
 ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0]
 BORDER = 1
+APP_ID = 'io.github.webhookstudios.Dewdrop'
+
+
+def theme_palette():
+    """The colors of the theme picked in Dewdrop, or None.
+
+    The kit's themes.py needs no GTK, but its package (dewdrop.sedge) loads GTK 4,
+    which can't share a process with GTK 3, so the two color files are loaded on their own.
+    """
+    try:
+        import importlib.util
+        import json
+        import types
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sedge')
+        pkg = types.ModuleType('dewdrop_theme_colors')
+        pkg.__path__ = [here]
+        sys.modules['dewdrop_theme_colors'] = pkg
+        for name in ('themes_data', 'themes'):
+            spec = importlib.util.spec_from_file_location(f'dewdrop_theme_colors.{name}',
+                                                          os.path.join(here, f'{name}.py'))
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = mod
+            spec.loader.exec_module(mod)
+        themes = sys.modules['dewdrop_theme_colors.themes']
+        try:
+            with open(os.path.join(GLib.get_user_config_dir(), APP_ID, 'theme.json')) as f:
+                state = json.load(f)
+        except (OSError, ValueError):
+            state = {}
+        dark = Gio.Settings.new('org.gnome.desktop.interface').get_string('color-scheme') == 'prefer-dark'
+        pal = themes.palette(state, dark)[0]
+        return pal, themes.gtk3_css(pal)
+    except Exception:  # a pin must always open, even without the theme files
+        return None, None
+
+
+def _rgba(color):
+    h = color.lstrip('#')
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)
 
 
 class Pin(Gtk.Window):
@@ -46,6 +85,15 @@ class Pin(Gtk.Window):
         self.set_icon_name('io.github.webhookstudios.Dewdrop')
         self.set_wmclass('dewdrop-pin', 'Dewdrop Pin')
         self.set_app_paintable(True)
+
+        # The frame and the right-click menu follow the theme picked in Dewdrop.
+        pal, css = theme_palette()
+        self.frame = _rgba(pal['accent_bg']) if pal else (0.21, 0.52, 0.89, 1)
+        if css:
+            provider = Gtk.CssProvider()
+            provider.load_from_data(css.encode())
+            Gtk.StyleContext.add_provider_for_screen(self.get_screen(), provider,
+                                                     Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
         screen = self.get_screen()
         visual = screen.get_rgba_visual()
@@ -90,7 +138,7 @@ class Pin(Gtk.Window):
 
     def on_draw(self, _w, cr):
         w, h = self.size()
-        cr.set_source_rgba(0.21, 0.52, 0.89, 1)
+        cr.set_source_rgba(*self.frame)
         cr.rectangle(0, 0, w, h)
         cr.fill()
         cr.save()

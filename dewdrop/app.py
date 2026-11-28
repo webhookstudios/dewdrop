@@ -39,6 +39,10 @@ class DewdropApplication(Adw.Application):
         Adw.Application.do_startup(self)
         from . import sedge
         sedge.apply()
+        from .sedge import picker
+        # The theme, light or dark, and accent for Dewdrop's own windows. Markup colors stay the user's.
+        self.theme_store = picker.FileStore(APP_ID)
+        self.theme = picker.ThemeManager(self.theme_store)
         self.cfg = Config()
         clean_cache()
         display = Gdk.Display.get_default()

@@ -758,6 +758,14 @@ class EditorWindow(Adw.ApplicationWindow):
             self.cache = render(self.base, self.shapes)
         return self.cache
 
+    def accent_rgba(self):
+        """The theme's accent, for the outline around the selected markup."""
+        theme = getattr(self.app, 'theme', None)
+        if theme is None:
+            return (0.21, 0.52, 0.89, 1)
+        h = theme.palette()['accent_bg'].lstrip('#')
+        return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)
+
     def draw(self, _area, cr, _w, _h):
         z = self.zoom
         cr.save()
@@ -772,7 +780,7 @@ class EditorWindow(Adw.ApplicationWindow):
 
         if self.selected is not None and self.selected < len(self.shapes):
             x, y, w, h = self.shapes[self.selected].bounds()
-            cr.set_source_rgba(0.21, 0.52, 0.89, 1)
+            cr.set_source_rgba(*self.accent_rgba())
             cr.set_line_width(1.5)
             cr.set_dash([5, 3])
             cr.rectangle(x * z - 2, y * z - 2, w * z + 4, h * z + 4)

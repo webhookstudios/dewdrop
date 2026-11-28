@@ -9,6 +9,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from . import capture  # noqa: E402
 from .config import PATTERN_HELP, expand_pattern  # noqa: E402
+from .sedge import picker  # noqa: E402
 
 SCHEMA_ID = 'org.gnome.shell.extensions.dewdrop'
 CAPTURES = [
@@ -59,8 +60,10 @@ class LauncherWindow(Adw.ApplicationWindow):
         section.append('Settings', 'app.preferences')
         section.append('About Dewdrop', 'app.about')
         menu.append_section(None, section)
-        header.pack_end(Gtk.MenuButton(icon_name='open-menu-symbolic', menu_model=menu,
-                                       primary=True, tooltip_text='Menu'))
+        menu_button = Gtk.MenuButton(icon_name='open-menu-symbolic', menu_model=menu,
+                                     primary=True, tooltip_text='Menu')
+        picker.add_to_menu(menu_button, app.theme_store)
+        header.pack_end(menu_button)
         view.add_top_bar(header)
         for name, cb in (('open', self.open_image), ('last', self.open_last)):
             act = Gio.SimpleAction.new(name, None)
