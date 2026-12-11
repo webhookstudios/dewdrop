@@ -1,14 +1,13 @@
-# Dewdrop 1.2.0
+# Dewdrop 1.2.1
 
-Dewdrop now has a theme picker. Everything else works as before.
+A new look for the icon. Everything else works exactly as before.
 
-- The launcher's main menu starts with a theme picker: twelve color themes, light, dark or system for the Sedge theme, and ten accent colors.
-- The launcher, the editor, Settings and pinned shots follow it. Your markup colors stay your own.
+- The app icon has a warm gold touch, matching the newer apps in the family.
 
 Install:
 
 ```bash
-sudo apt install ./dewdrop_1.2.0_all.deb
+sudo apt install ./dewdrop_1.2.1_all.deb
 ```
 
 Log out and back in after installing, so GNOME loads the new version.
