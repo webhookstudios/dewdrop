@@ -41,7 +41,7 @@ class DewdropApplication(Adw.Application):
         sedge.apply()
         from .sedge import picker
         # The theme, light or dark, and accent for Dewdrop's own windows. Markup colors stay the user's.
-        self.theme_store = picker.FileStore(APP_ID)
+        self.theme_store = picker.SharedStore(APP_ID, 'Dewdrop', picker.FileStore(APP_ID))
         self.theme = picker.ThemeManager(self.theme_store)
         self.cfg = Config()
         clean_cache()
